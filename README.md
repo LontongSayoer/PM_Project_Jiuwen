@@ -2,6 +2,10 @@
 
 A paper-trading desk where you are the portfolio manager. Agents propose, test and advise. You make every decision. No real orders are placed.
 
+The desk runs on **Claude Code** (original) or **Jiuwen** (ported). The engine (`pmdesk/`,
+`./desk`, `config/`, dashboard) is the same on both; only the agent/command layer differs.
+See `jiuwen/RUNNING_ON_JIUWEN.md` for the Jiuwen path.
+
 ## Set up (once)
 
 ```bash
@@ -10,7 +14,8 @@ python3 -m venv .venv
 ./scripts/verify.sh
 ```
 
-Open Claude Code in this folder and accept the trust prompt, so the desk's permissions and protection hook apply.
+- **Claude Code:** open this folder and accept the trust prompt, so the desk's permissions and protection hook apply.
+- **Jiuwen:** install the skill in `jiuwen/pmdesk/`, add the permission rules from `jiuwen/pmdesk/permissions.yaml` to `~/.jiuwenswarm/config/config.yaml`, then just talk to the desk ("morning meeting", "research 3", ...).
 
 ## Your day
 
@@ -18,16 +23,16 @@ Open Claude Code in this folder and accept the trust prompt, so the desk's permi
 2. **In Claude Code, type `/morning-meeting`.** Risk Management updates the macro board, then three analysts each propose one new strategy.
 3. **Decide** on the dashboard or in Claude Code.
 
-| You want to | Claude Code | Dashboard |
-|---|---|---|
-| Test an idea | `/research 12` | SEND TO QR, then `/work-queue` |
-| Check it can be traded | `/execution 12` | SEND TO EXECUTION, then `/work-queue` |
-| Approve it | `/approve 12` | APPROVE |
-| Get portfolio weights | `/portfolio` | |
-| Accept the weights | `/portfolio accept 3` | ACCEPT |
-| Reject, at any stage | `/reject 12 "too crowded"` | type a reason, REJECT |
+| You want to | Claude Code | Jiuwen | Dashboard |
+|---|---|---|---|
+| Test an idea | `/research 12` | "research 12" | SEND TO QR, then `/work-queue` |
+| Check it can be traded | `/execution 12` | "execution 12" | SEND TO EXECUTION, then `/work-queue` |
+| Approve it | `/approve 12` | "approve 12" | APPROVE |
+| Get portfolio weights | `/portfolio` | "portfolio" | |
+| Accept the weights | `/portfolio accept 3` | "portfolio accept 3" | ACCEPT |
+| Reject, at any stage | `/reject 12 "too crowded"` | "reject 12 too crowded" | type a reason, REJECT |
 
-Dashboard buttons only record decisions. Agents run only when you type a command in Claude Code. Decisions typed there ask you to confirm, which is what stops an agent deciding for you.
+Dashboard buttons only record decisions. Agents run only when you type a command (a slash command in Claude Code, plain words in Jiuwen). Decisions typed there ask you to confirm, which is what stops an agent deciding for you.
 
 ## The agents
 
@@ -39,7 +44,7 @@ Dashboard buttons only record decisions. Agents run only when you type a command
 | `pm-assistant` | Proposes weights after you approve, and explains them |
 | `risk-manager` | Watches 45 macro indicators, your holdings and each strategy's assumptions |
 
-Their instructions are in `.claude/agents/` and are plain text you can edit.
+Their instructions are in `.claude/agents/` (Claude Code) or `jiuwen/pmdesk/roles/` (Jiuwen) and are plain text you can edit.
 
 ## Where things are kept
 
