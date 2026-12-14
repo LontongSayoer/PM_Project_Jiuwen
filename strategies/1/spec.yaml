@@ -1,0 +1,32 @@
+strategy_id: 1
+hypothesis: 'The yen is the global funding currency: leveraged carry traders borrow yen to fund higher-yield
+  assets and keep shorting it for the US-Japan rate gap, so when volatility spikes, margin calls and risk
+  limits force them to cover and the yen rallies hard (carry-crash asymmetry). Buying the yen on VIX spikes
+  harvests that forced-covering flow, which the short-yen side keeps paying because the rate gap keeps
+  the carry trade on.'
+instruments:
+- FXY
+- USDJPY=X
+macro:
+- VIX
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-11'
+params:
+  vix_entry: 25.0
+  vix_exit: 18.0
+  usdjpy_5d_ret: -0.015
+  usdjpy_20d_ret: 0.02
+  max_hold: 20
+  cooldown: 10
+  max_weight: 0.10
+  vol_target: 0.05
+neighbours:
+- {vix_entry: 30.0}
+- {vix_exit: 15.0}
+- {usdjpy_5d_ret: -0.01}
+- {usdjpy_20d_ret: 0.015, max_hold: 30}
+- {vix_entry: 20.0, vix_exit: 16.0}
+rebalance: on_change
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

@@ -1,0 +1,35 @@
+strategy_id: 6
+hypothesis: 'Who pays: open-end high-yield funds and CLO structures holding floating-rate, covenant-lite
+  borrowers are forced sellers when the Fed hikes into a cooling economy, so HY OAS keeps widening while
+  IG buy-and-hold investors hold LQD up; shorting HYG against LQD harvests the widening HY-IG quality
+  spread, paid by the redemption-driven sellers and the CLOs failing OC tests.'
+instruments:
+- HYG
+- LQD
+macro:
+- DGS2
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-11'
+params:
+  widen_thresh: 0.0025
+  widen_exit_thresh: 0.0025
+  qs_entry_thresh: 0.015
+  qs_exit_thresh: 0.005
+  dgs2_entry: 4.0
+  max_hold: 25
+  cooldown: 10
+  leg_size: 0.10
+  hyg_stop: 0.02
+  lqd_stop: -0.03
+neighbours:
+- {widen_thresh: 0.002}
+- {widen_thresh: 0.0035}
+- {qs_entry_thresh: 0.01, qs_exit_thresh: 0.003}
+- {dgs2_entry: 3.5}
+- {max_hold: 20}
+- {leg_size: 0.05}
+- {widen_exit_thresh: 0.005}
+rebalance: on_change
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

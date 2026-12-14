@@ -1,0 +1,31 @@
+\begin{tikzpicture}[font=\scriptsize]
+\draw[black!15] (0,0.000)--(6.6,0.000); \node[left] at (0,0.000) {0\%};
+\draw[black!15] (0,0.780)--(6.6,0.780); \node[left] at (0,0.780) {20\%};
+\draw[black!15] (0,1.560)--(6.6,1.560); \node[left] at (0,1.560) {40\%};
+\draw[black!15] (0,2.340)--(6.6,2.340); \node[left] at (0,2.340) {60\%};
+\draw[black!15] (0,3.120)--(6.6,3.120); \node[left] at (0,3.120) {80\%};
+\draw[black!15] (0,3.900)--(6.6,3.900); \node[left] at (0,3.900) {100\%};
+\draw (0.400,0)--(0.400,-.07) node[below] {0.0};
+\draw (2.333,0)--(2.333,-.07) node[below] {0.5};
+\draw (4.267,0)--(4.267,-.07) node[below] {1.0};
+\draw (6.200,0)--(6.200,-.07) node[below] {1.5};
+\draw (0,0)--(6.6,0); \node at (3.3,-.72) {True Sharpe ratio before costs}; \node[rotate=90] at (-.95,1.95) {Strategies accepted};
+\draw[thick,black!55] (0.400,0.332)--(2.333,2.369)--(4.267,3.841)--(6.200,3.900);
+\draw[fill=white] (0.400,0.332) circle (1.8pt);
+\draw[fill=white] (2.333,2.369) circle (1.8pt);
+\draw[fill=white] (4.267,3.841) circle (1.8pt);
+\draw[fill=white] (6.200,3.900) circle (1.8pt);
+\draw[thick] (0.400,0.058)--(2.333,1.043)--(4.267,2.613)--(6.200,3.461);
+\fill (0.400,0.058) circle (1.6pt);
+\fill (2.333,1.043) circle (1.6pt);
+\fill (4.267,2.613) circle (1.6pt);
+\fill (6.200,3.461) circle (1.6pt);
+\draw[thick,dashed] (0.400,0.000)--(2.333,0.332)--(4.267,2.106)--(6.200,3.461);
+\fill (0.400,0.000) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (2.333,0.332) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (4.267,2.106) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (6.200,3.461) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\node[left] at (2.88,3.04) {in-sample rule};
+\node[left] at (3.28,2.03) {desk gates};
+\node[right] at (3.28,0.70) {gates, Deflated Sharpe binding};
+\end{tikzpicture}

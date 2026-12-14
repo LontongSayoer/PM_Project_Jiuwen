@@ -1,0 +1,184 @@
+{
+ "note": "Output of ./desk show 1..3, first meeting, 2026-12-14",
+ "strategies": [
+  {
+   "id": 1,
+   "created_at": "2026-12-14T13:05:53+00:00",
+   "analyst": "analyst-systematic",
+   "title": "Yen carry-unwind overlay: buy the funding currency when VIX spikes",
+   "status": "REJECTED",
+   "nearest": null,
+   "decisions": [
+    {
+     "id": 1,
+     "created_at": "2026-12-14T13:26:39+00:00",
+     "strategy_id": 1,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "cli"
+    },
+    {
+     "id": 5,
+     "created_at": "2026-12-14T14:20:51+00:00",
+     "strategy_id": 1,
+     "portfolio_id": null,
+     "action": "reject",
+     "reason": "Too expensive",
+     "stage": "RESEARCHED",
+     "via": "dashboard"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 1,
+     "created_at": "2026-12-14T13:31:08+00:00",
+     "strategy_id": 1,
+     "kind": "stopped",
+     "trial_hash": "",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [],
+      "stopped_early": "Buying yen on VIX>25 while USD/JPY is falling shows no in-sample edge (Sharpe -0.05 over 2007-2021, 35 entries, +0.8%/yr at ~0.5% vol); 4 of 5 nearby parameter sets are also negative or flat, so the carry-unwind overlay fails before costs can even be questioned.",
+      "trials": 6,
+      "trial_sharpes": [
+       -0.03986059446587869,
+       -0.051491808765828526,
+       -0.047752268832897515,
+       0.011808246418950362,
+       -0.06772127158461551,
+       -0.2455799596810835
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "created_at": "2026-12-14T13:07:49+00:00",
+   "analyst": "analyst-equity",
+   "title": "US low-vol vs high-beta style spread, entered when VIX > 20 and SPX below its 200-day",
+   "status": "REJECTED",
+   "nearest": {
+    "id": 1,
+    "title": "Yen carry-unwind overlay: buy the funding currency when VIX spikes",
+    "status": "PROPOSED",
+    "score": 0.395,
+    "fingerprint": 0.41,
+    "text": 0.245,
+    "rejection_reason": null
+   },
+   "decisions": [
+    {
+     "id": 2,
+     "created_at": "2026-12-14T13:26:39+00:00",
+     "strategy_id": 2,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "cli"
+    },
+    {
+     "id": 4,
+     "created_at": "2026-12-14T14:13:50+00:00",
+     "strategy_id": 2,
+     "portfolio_id": null,
+     "action": "reject",
+     "reason": "Relies on short regime",
+     "stage": "RESEARCHED",
+     "via": "dashboard"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 3,
+     "created_at": "2026-12-14T13:32:16+00:00",
+     "strategy_id": 2,
+     "kind": "stopped",
+     "trial_hash": "",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [],
+      "stopped_early": "In-sample Sharpe is only 0.26 with a 1.3% annual return at sub-2% annual vol over 2007-2021; all six neighbouring parameter sets score below 0.33, so the VIX>20 / SPX<200d low-vol-vs-high-beta spread earns no economically meaningful edge before the holdout is opened.",
+      "trials": 7,
+      "trial_sharpes": [
+       0.2638786591003889,
+       0.3262085166175024,
+       0.2383353633073005,
+       0.23745700211369652,
+       0.0895911977003521,
+       0.21641467724885505,
+       0.2107988790543228
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "created_at": "2026-12-14T13:09:07+00:00",
+   "analyst": "analyst-macro",
+   "title": "Long TLT: buy duration on year-end funding stress plus disinflation flight to quality",
+   "status": "REJECTED",
+   "nearest": {
+    "id": 1,
+    "title": "Yen carry-unwind overlay: buy the funding currency when VIX spikes",
+    "status": "PROPOSED",
+    "score": 0.248,
+    "fingerprint": 0.185,
+    "text": 0.244,
+    "rejection_reason": null
+   },
+   "decisions": [
+    {
+     "id": 3,
+     "created_at": "2026-12-14T13:26:40+00:00",
+     "strategy_id": 3,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "cli"
+    },
+    {
+     "id": 6,
+     "created_at": "2026-12-14T14:21:34+00:00",
+     "strategy_id": 3,
+     "portfolio_id": null,
+     "action": "reject",
+     "reason": "Not enough sample size",
+     "stage": "RESEARCHED",
+     "via": "dashboard"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 2,
+     "created_at": "2026-12-14T13:31:57+00:00",
+     "strategy_id": 3,
+     "kind": "stopped",
+     "trial_hash": "",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [],
+      "stopped_early": "In-sample Sharpe is 0.24 with only 9 entries in 15 years: the DFF+VIX+T10YIE triple-gate fires about once a year, and the DFF spike almost always reverts the next day so the 'stress normalised' exit closes the position before the flight to quality pays; neighbours are also weak (0.07-0.30). The idea does not clear the 30-trade or 0.5-Sharpe bars, so the holdout stays unopened.",
+      "trials": 6,
+      "trial_sharpes": [
+       0.06957386320586684,
+       0.24525113977686652,
+       0.06935393331896327,
+       0.24006135970260614,
+       0.30022145929568234,
+       0.24006135970260614
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

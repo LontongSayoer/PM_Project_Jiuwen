@@ -1,0 +1,22 @@
+strategy_id: 5
+hypothesis: US households, pension plans and index funds receive paychecks, 401(k)/IRA contributions and
+  rebalancing cash on a monthly calendar and deploy them into equities around the last trading day of
+  the month and the first three of the next; liquidity sellers and anyone transacting outside this window
+  keeps paying a predictable turn-of-month premium, because the flow timing is fixed by payroll and plan-administration
+  calendars that arbitrageurs cannot move.
+instruments:
+- SPY
+macro: []
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-11'
+params:
+  exit_session: 3
+neighbours:
+- exit_session: 1
+- exit_session: 2
+- exit_session: 4
+- exit_session: 5
+rebalance: on_change
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

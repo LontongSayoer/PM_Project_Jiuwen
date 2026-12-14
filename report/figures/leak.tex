@@ -1,0 +1,33 @@
+\begin{tikzpicture}[font=\scriptsize]
+\draw[black!15] (0,0.000)--(6.6,0.000); \node[left] at (0,0.000) {0\%};
+\draw[black!15] (0,0.780)--(6.6,0.780); \node[left] at (0,0.780) {20\%};
+\draw[black!15] (0,1.560)--(6.6,1.560); \node[left] at (0,1.560) {40\%};
+\draw[black!15] (0,2.340)--(6.6,2.340); \node[left] at (0,2.340) {60\%};
+\draw[black!15] (0,3.120)--(6.6,3.120); \node[left] at (0,3.120) {80\%};
+\draw[black!15] (0,3.900)--(6.6,3.900); \node[left] at (0,3.900) {100\%};
+\draw (0.350,0)--(0.350,-.07) node[below] {1\%};
+\draw (1.530,0)--(1.530,-.07) node[below] {5\%};
+\draw (2.710,0)--(2.710,-.07) node[below] {10\%};
+\draw (3.890,0)--(3.890,-.07) node[below] {25\%};
+\draw (5.070,0)--(5.070,-.07) node[below] {50\%};
+\draw (6.250,0)--(6.250,-.07) node[below] {100\%};
+\draw (0,0)--(6.6,0); \node at (3.3,-.72) {Share of days on which the signal peeks}; \node[rotate=90] at (-.95,1.95) {Leaks detected};
+\draw[dashed,black!55] (0.350,0.134)--(1.530,0.633)--(2.710,1.176)--(3.890,2.368)--(5.070,3.379)--(6.250,3.870);
+\draw[thick] (0.350,0.098)--(1.530,0.616)--(2.710,1.197)--(3.890,2.379)--(5.070,3.432)--(6.250,3.853);
+\fill (0.350,0.098) circle (1.6pt);
+\fill (1.530,0.616) circle (1.6pt);
+\fill (2.710,1.197) circle (1.6pt);
+\fill (3.890,2.379) circle (1.6pt);
+\fill (5.070,3.432) circle (1.6pt);
+\fill (6.250,3.853) circle (1.6pt);
+\draw[dashed,black!55] (0.350,1.013)--(1.530,3.046)--(2.710,3.720)--(3.890,3.899)--(5.070,3.900)--(6.250,3.900);
+\draw[thick] (0.350,1.014)--(1.530,3.062)--(2.710,3.802)--(3.890,3.900)--(5.070,3.900)--(6.250,3.900);
+\fill (0.350,1.014) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (1.530,3.062) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (2.710,3.802) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (3.890,3.900) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (5.070,3.900) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\fill (6.250,3.900) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);
+\node[right] at (3.26,1.40) {8 replays (desk setting)};
+\node[above left] at (1.88,3.12) {64 replays};
+\end{tikzpicture}

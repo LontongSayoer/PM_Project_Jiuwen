@@ -1,0 +1,35 @@
+strategy_id: 4
+hypothesis: Cross-asset trends persist because benchmarked institutional investors underreact to macro
+  shocks (slow quarterly rebalancing, disposition effect) while vol-targeting and risk-parity flows mechanically
+  buy strength and sell weakness; leveraged commodity and equity desks that fade the current risk-off
+  dislocation keep paying, and the ~$400bn CTA complex trades with each trend, extending every move.
+instruments:
+- DBC
+- EFA
+- GLD
+- HYG
+- IEF
+- SPY
+- UUP
+macro: []
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-11'
+params:
+  mom_lookback: 252
+  skip: 21
+  vol_window: 60
+  vol_target: 0.1
+  max_weight: 0.35
+  gross_cap: 1.5
+  stop: 0.12
+neighbours:
+- skip: 10
+- vol_window: 90
+- vol_target: 0.08
+- max_weight: 0.25
+- mom_lookback: 189
+- stop: 0.2
+rebalance: on_change
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

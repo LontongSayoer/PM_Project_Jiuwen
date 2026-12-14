@@ -1,0 +1,99 @@
+{
+ "detector": {
+  "leaky_caught": 8,
+  "leaky": 8,
+  "honest_flagged": 0,
+  "honest": 8,
+  "each": {
+   "tomorrow's return": true,
+   "five days ahead": true,
+   "full-sample mean": true,
+   "full-sample z-score": true,
+   "full-sample rank": true,
+   "back-filled average": true,
+   "centred average": true,
+   "full-sample volatility": true,
+   "60-day momentum": false,
+   "200-day average": false,
+   "5-day reversal": false,
+   "expanding mean": false,
+   "volatility target": false,
+   "drawdown rule": false,
+   "EWMA crossover": false,
+   "month-end hold": false
+  },
+  "sparse_runs": 400,
+  "sparse_detection": {
+   "8": {
+    "0.01": 0.025,
+    "0.05": 0.158,
+    "0.1": 0.307,
+    "0.25": 0.61,
+    "0.5": 0.88,
+    "1.0": 0.988
+   },
+   "64": {
+    "0.01": 0.26,
+    "0.05": 0.785,
+    "0.1": 0.975,
+    "0.25": 1.0,
+    "0.5": 1.0,
+    "1.0": 1.0
+   }
+  }
+ },
+ "gates": {
+  "per_level": 400,
+  "holdout_years": 4.66,
+  "pass_rate": {
+   "0.0": {
+    "naive": 0.035,
+    "in_sample": 0.085,
+    "gates": 0.015,
+    "gates_dsr": 0.0,
+    "g_holdout": 0.155,
+    "g_ratio": 0.275,
+    "g_cost": 0.5825,
+    "g_drawdown": 0.0725,
+    "g_trades": 1.0,
+    "g_nearby": 0.3375
+   },
+   "0.5": {
+    "naive": 0.5825,
+    "in_sample": 0.6075,
+    "gates": 0.2675,
+    "gates_dsr": 0.085,
+    "g_holdout": 0.4375,
+    "g_ratio": 0.6025,
+    "g_cost": 0.99,
+    "g_drawdown": 0.505,
+    "g_trades": 1.0,
+    "g_nearby": 0.905
+   },
+   "1.0": {
+    "naive": 0.985,
+    "in_sample": 0.985,
+    "gates": 0.67,
+    "gates_dsr": 0.54,
+    "g_holdout": 0.755,
+    "g_ratio": 0.7725,
+    "g_cost": 1.0,
+    "g_drawdown": 0.865,
+    "g_trades": 1.0,
+    "g_nearby": 0.9975
+   },
+   "1.5": {
+    "naive": 1.0,
+    "in_sample": 1.0,
+    "gates": 0.8875,
+    "gates_dsr": 0.8875,
+    "g_holdout": 0.9775,
+    "g_ratio": 0.9025,
+    "g_cost": 1.0,
+    "g_drawdown": 0.975,
+    "g_trades": 1.0,
+    "g_nearby": 1.0
+   }
+  }
+ }
+}
