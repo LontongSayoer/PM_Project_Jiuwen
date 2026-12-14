@@ -5,6 +5,8 @@ PreToolUse hook). It runs on Jiuwen too, with **no changes to the engine**. Only
 orchestration layer is different: a skill (`jiuwen/pmdesk/SKILL.md`) replaces the Claude
 glue. This page is the setup and day-to-day guide for the Jiuwen path.
 
+> **Quick start:** for the plain-English daily workflow, read `jiuwen/USER_GUIDE.md` first.
+
 ## What stays the same
 
 - The whole `pmdesk/` Python engine: SQLite DB, novelty check, backtest guardrails, execution

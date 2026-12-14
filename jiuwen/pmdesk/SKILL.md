@@ -109,6 +109,7 @@ Lead with the verdict. Use plain words and short sentences, explain any statisti
 
 | File | What it contains | When to read |
 |---|---|---|
+| `USER_GUIDE.md` (at `jiuwen/USER_GUIDE.md`) | PM-facing how-to-use guide: commands, daily flow, rules | First-time user onboarding |
 | `roles/analyst-equity.md` | Equity/ETF analyst role card | morning meeting (equity analyst) |
 | `roles/analyst-macro.md` | Macro (rates/FX/commodities) analyst role card | morning meeting (macro analyst) |
 | `roles/analyst-systematic.md` | Systematic cross-asset analyst role card | morning meeting (systematic analyst) |
