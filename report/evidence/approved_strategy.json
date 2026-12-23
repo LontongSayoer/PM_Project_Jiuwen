@@ -1,0 +1,632 @@
+{
+ "note": "Output of ./desk show 4..6 and ./desk portfolio show, 2026-12-14. Proposal and report texts left out.",
+ "strategies": [
+  {
+   "id": 4,
+   "created_at": "2026-12-14T14:31:24+00:00",
+   "analyst": "analyst-systematic",
+   "title": "Cross-asset time-series momentum: ride 12-month trends across equities, bonds, gold, commodities, dollar and credit",
+   "status": "LIVE",
+   "nearest": {
+    "id": 2,
+    "title": "US low-vol vs high-beta style spread, entered when VIX > 20 and SPX below its 200-day",
+    "status": "REJECTED",
+    "score": 0.176,
+    "fingerprint": 0.128,
+    "text": 0.176,
+    "rejection_reason": "Relies on short regime"
+   },
+   "decisions": [
+    {
+     "id": 8,
+     "created_at": "2026-12-14T14:59:37+00:00",
+     "strategy_id": 4,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "cli"
+    },
+    {
+     "id": 10,
+     "created_at": "2026-12-14T15:28:04+00:00",
+     "strategy_id": 4,
+     "portfolio_id": null,
+     "action": "execution",
+     "reason": "drawdown acceptable for demo sleeve",
+     "stage": "RESEARCHED",
+     "via": "cli"
+    },
+    {
+     "id": 11,
+     "created_at": "2026-12-14T15:36:43+00:00",
+     "strategy_id": 4,
+     "portfolio_id": null,
+     "action": "approve",
+     "reason": "demo sleeve; drawdown and deflated sharpe accepted",
+     "stage": "EXECUTION_REVIEWED",
+     "via": "cli"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 6,
+     "created_at": "2026-12-14T15:09:03+00:00",
+     "strategy_id": 4,
+     "kind": "holdout",
+     "trial_hash": "dbe428f56cb9912458d7221f2b15cb18672b7c971e5e37e91c61cf05ce2c5056",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [
+       {
+        "gate": "No look-ahead",
+        "status": "pass",
+        "value": "clean",
+        "needed": "past weights unchanged",
+        "note": ""
+       },
+       {
+        "gate": "Holdout Sharpe",
+        "status": "pass",
+        "value": 0.592,
+        "needed": ">= 0.5",
+        "note": ""
+       },
+       {
+        "gate": "Holdout vs in-sample",
+        "status": "pass",
+        "value": 3.08,
+        "needed": ">= 0.5",
+        "note": ""
+       },
+       {
+        "gate": "Profitable at 2x costs",
+        "status": "pass",
+        "value": 0.25,
+        "needed": "Sharpe > 0",
+        "note": ""
+       },
+       {
+        "gate": "Maximum drawdown",
+        "status": "fail",
+        "value": 0.28,
+        "needed": "<= 0.2",
+        "note": ""
+       },
+       {
+        "gate": "Enough trades",
+        "status": "pass",
+        "value": 191,
+        "needed": ">= 30",
+        "note": ""
+       },
+       {
+        "gate": "Deflated Sharpe",
+        "status": "warn",
+        "value": 0.086,
+        "needed": ">= 0.95",
+        "note": "Adjusts for 14 trials"
+       },
+       {
+        "gate": "Nearby parameters",
+        "status": "pass",
+        "value": 1.0,
+        "needed": ">= 0.6 profitable",
+        "note": ""
+       }
+      ],
+      "in_sample": {
+       "start": "2007-01-03",
+       "end": "2021-12-10",
+       "years": 14.93,
+       "annual_return": 0.0236,
+       "annual_vol": 0.1133,
+       "sharpe": 0.192,
+       "max_drawdown": 0.28
+      },
+      "holdout": {
+       "start": "2021-12-13",
+       "end": "2026-12-11",
+       "years": 4.98,
+       "annual_return": 0.1023,
+       "annual_vol": 0.1078,
+       "sharpe": 0.592,
+       "max_drawdown": 0.1483
+      },
+      "whole": {
+       "start": "2007-01-03",
+       "end": "2026-12-11",
+       "years": 19.91,
+       "annual_return": 0.0427,
+       "annual_vol": 0.1119,
+       "sharpe": 0.288,
+       "max_drawdown": 0.28
+      },
+      "holdout_starts": "2021-12-13",
+      "benchmark": {
+       "ticker": "SPY",
+       "start": "2007-01-03",
+       "end": "2026-12-11",
+       "years": 19.91,
+       "annual_return": 0.1038,
+       "annual_vol": 0.1958,
+       "sharpe": 0.522,
+       "max_drawdown": 0.5519,
+       "beta": 0.02,
+       "correlation": 0.03
+      },
+      "walk_forward_sharpe": -0.088,
+      "trials": 14,
+      "entries": 191,
+      "annual_turnover": 4.52,
+      "annual_cost_drag": 0.0047,
+      "average_gross": 1.4,
+      "by_year": {
+       "2007": 0.0444,
+       "2008": 0.1237,
+       "2009": -0.0867,
+       "2010": 0.0354,
+       "2011": 0.0188,
+       "2012": 0.0141,
+       "2013": 0.1943,
+       "2014": 0.0624,
+       "2015": 0.1172,
+       "2016": -0.1251,
+       "2017": 0.0507,
+       "2018": -0.0821,
+       "2019": 0.0807,
+       "2020": -0.115,
+       "2021": 0.086,
+       "2022": 0.1234,
+       "2023": 0.0431,
+       "2024": 0.1014,
+       "2025": 0.2106,
+       "2026": 0.0331
+      },
+      "neighbours": [
+       {
+        "params": {
+         "skip": 10
+        },
+        "sharpe": 0.254
+       },
+       {
+        "params": {
+         "vol_window": 90
+        },
+        "sharpe": 0.289
+       },
+       {
+        "params": {
+         "vol_target": 0.08
+        },
+        "sharpe": 0.3
+       },
+       {
+        "params": {
+         "max_weight": 0.25
+        },
+        "sharpe": 0.266
+       },
+       {
+        "params": {
+         "mom_lookback": 189
+        },
+        "sharpe": 0.3
+       },
+       {
+        "params": {
+         "stop": 0.2
+        },
+        "sharpe": 0.242
+       }
+      ],
+      "spec": {
+       "strategy_id": 4,
+       "hypothesis": "Cross-asset trends persist because benchmarked institutional investors underreact to macro shocks (slow quarterly rebalancing, disposition effect) while vol-targeting and risk-parity flows mechanically buy strength and sell weakness; leveraged commodity and equity desks that fade the current risk-off dislocation keep paying, and the ~$400bn CTA complex trades with each trend, extending every move.",
+       "instruments": [
+        "DBC",
+        "EFA",
+        "GLD",
+        "HYG",
+        "IEF",
+        "SPY",
+        "UUP"
+       ],
+       "macro": [],
+       "benchmark": "SPY",
+       "start": "2007-01-01",
+       "end": "2026-12-11",
+       "params": {
+        "mom_lookback": 252,
+        "skip": 21,
+        "vol_window": 60,
+        "vol_target": 0.1,
+        "max_weight": 0.35,
+        "gross_cap": 1.5,
+        "stop": 0.12
+       },
+       "neighbours": [
+        {
+         "skip": 10
+        },
+        {
+         "vol_window": 90
+        },
+        {
+         "vol_target": 0.08
+        },
+        {
+         "max_weight": 0.25
+        },
+        {
+         "mom_lookback": 189
+        },
+        {
+         "stop": 0.2
+        }
+       ],
+       "rebalance": "on_change",
+       "uses_quantmind": false,
+       "quantmind_reason": "Price-only strategy; no news or paper inputs needed."
+      },
+      "hashes": {
+       "trial": "dbe428f56cb9912458d7221f2b15cb18672b7c971e5e37e91c61cf05ce2c5056",
+       "engine": "3141b4f81e7fcf9d69d2aad364ff1a60b511fef54cce0a111560d83b76a7d060",
+       "config": "e519f640c41da4ee027f424f9dd14632c8a624da95961c9581b537403c962b2a",
+       "data": "0cbdb0f06444ba8890c196cff97bb262f6685b3b3c6ba644248d264c5757896b"
+      }
+     }
+    }
+   ],
+   "execution": [
+    {
+     "id": 1,
+     "created_at": "2026-12-14T15:28:33+00:00",
+     "strategy_id": 4,
+     "verdict": "CONDITIONAL",
+     "result": {
+      "verdict": "CONDITIONAL",
+      "sleeve_capital": 223352,
+      "legs": [
+       {
+        "ticker": "DBC",
+        "kind": "etf",
+        "contract": "DBC",
+        "price": 28.73,
+        "unit_value": 28.73,
+        "units": 1666.0,
+        "target_usd": 47864.54,
+        "actual_usd": 47864.18,
+        "rounding_error": 0.0,
+        "margin_usd": 23932.09,
+        "daily_dollar_volume": 23306121,
+        "share_of_volume": 0.002054,
+        "shorted": true,
+        "typical_weight": 0.2143
+       },
+       {
+        "ticker": "EFA",
+        "kind": "etf",
+        "contract": "EFA",
+        "price": 98.44,
+        "unit_value": 98.44,
+        "units": 485.0,
+        "target_usd": 47754.42,
+        "actual_usd": 47743.4,
+        "rounding_error": 0.0002,
+        "margin_usd": 23871.7,
+        "daily_dollar_volume": 1449842183,
+        "share_of_volume": 3.3e-05,
+        "shorted": true,
+        "typical_weight": 0.2138
+       },
+       {
+        "ticker": "GLD",
+        "kind": "etf",
+        "contract": "GLD",
+        "price": 340.79,
+        "unit_value": 340.79,
+        "units": 140.0,
+        "target_usd": 47863.73,
+        "actual_usd": 47710.6,
+        "rounding_error": 0.0032,
+        "margin_usd": 23855.3,
+        "daily_dollar_volume": 3086811695,
+        "share_of_volume": 1.6e-05,
+        "shorted": true,
+        "typical_weight": 0.2143
+       },
+       {
+        "ticker": "HYG",
+        "kind": "etf",
+        "contract": "HYG",
+        "price": 76.12,
+        "unit_value": 76.12,
+        "units": 627.0,
+        "target_usd": 47708.52,
+        "actual_usd": 47727.24,
+        "rounding_error": 0.0004,
+        "margin_usd": 23863.62,
+        "daily_dollar_volume": 3596960093,
+        "share_of_volume": 1.3e-05,
+        "shorted": true,
+        "typical_weight": 0.2136
+       },
+       {
+        "ticker": "IEF",
+        "kind": "etf",
+        "contract": "IEF",
+        "price": 91.73,
+        "unit_value": 91.73,
+        "units": 520.0,
+        "target_usd": 47699.85,
+        "actual_usd": 47699.6,
+        "rounding_error": 0.0,
+        "margin_usd": 23849.8,
+        "daily_dollar_volume": 977531601,
+        "share_of_volume": 4.9e-05,
+        "shorted": true,
+        "typical_weight": 0.2136
+       },
+       {
+        "ticker": "SPY",
+        "kind": "etf",
+        "contract": "SPY",
+        "price": 705.29,
+        "unit_value": 705.29,
+        "units": 68.0,
+        "target_usd": 47936.55,
+        "actual_usd": 47959.72,
+        "rounding_error": 0.0005,
+        "margin_usd": 23979.86,
+        "daily_dollar_volume": 33566141979,
+        "share_of_volume": 1e-06,
+        "shorted": true,
+        "typical_weight": 0.2146
+       },
+       {
+        "ticker": "UUP",
+        "kind": "etf",
+        "contract": "UUP",
+        "price": 30.17,
+        "unit_value": 30.17,
+        "units": 1585.0,
+        "target_usd": 47829.87,
+        "actual_usd": 47819.45,
+        "rounding_error": 0.0002,
+        "margin_usd": 23909.73,
+        "daily_dollar_volume": 50625637,
+        "share_of_volume": 0.000945,
+        "shorted": true,
+        "typical_weight": 0.2141
+       }
+      ],
+      "failures": [],
+      "conditions": [
+       "DBC: confirm shares can be borrowed, and at what rate",
+       "EFA: confirm shares can be borrowed, and at what rate",
+       "GLD: confirm shares can be borrowed, and at what rate",
+       "HYG: confirm shares can be borrowed, and at what rate",
+       "IEF: confirm shares can be borrowed, and at what rate",
+       "SPY: confirm shares can be borrowed, and at what rate",
+       "UUP: confirm shares can be borrowed, and at what rate",
+       "margin needs about $167,262 if every leg is on at once"
+      ],
+      "annual_turnover": 4.52,
+      "annual_cost_drag": 0.0047,
+      "cost_share_of_return": 0.099,
+      "estimated_margin": 167262,
+      "capacity_usd": 1087546,
+      "timing": "Signal after one US close, order at or near the next close."
+     }
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "created_at": "2026-12-14T14:32:36+00:00",
+   "analyst": "analyst-equity",
+   "title": "Turn-of-the-month SPY long: harvest the month-end liquidity premium in US large caps",
+   "status": "RESEARCHED",
+   "nearest": {
+    "id": 2,
+    "title": "US low-vol vs high-beta style spread, entered when VIX > 20 and SPX below its 200-day",
+    "status": "REJECTED",
+    "score": 0.193,
+    "fingerprint": 0.173,
+    "text": 0.152,
+    "rejection_reason": "Relies on short regime"
+   },
+   "decisions": [
+    {
+     "id": 9,
+     "created_at": "2026-12-14T14:59:38+00:00",
+     "strategy_id": 5,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "cli"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 5,
+     "created_at": "2026-12-14T15:05:42+00:00",
+     "strategy_id": 5,
+     "kind": "stopped",
+     "trial_hash": "",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [],
+      "stopped_early": "In-sample net Sharpe is only 0.40 with the proposed 4-session window (neighbours all lower, 0.19-0.39), annual return 3.5% on 7.5% vol, and max drawdown already breaches the 20% cap at 21%; ~24x annual turnover in costs leaves a stressed-cost Sharpe of 0.30. The month-end premium is real but too weak to clear the desk's holdout bar, so the holdout stays unopened.",
+      "trials": 5,
+      "trial_sharpes": [
+       0.3219568743040574,
+       0.3897217824144627,
+       0.3945538192542948,
+       0.25658975494640557,
+       0.18882494141369593
+      ]
+     }
+    }
+   ],
+   "execution": []
+  },
+  {
+   "id": 6,
+   "created_at": "2026-12-14T14:32:40+00:00",
+   "analyst": "analyst-macro",
+   "title": "Late-cycle credit quality spread: short high-yield vs long investment-grade when HY OAS widens faster than IG",
+   "status": "RESEARCHED",
+   "nearest": {
+    "id": 3,
+    "title": "Long TLT: buy duration on year-end funding stress plus disinflation flight to quality",
+    "status": "REJECTED",
+    "score": 0.184,
+    "fingerprint": 0.068,
+    "text": 0.266,
+    "rejection_reason": "Not enough sample size"
+   },
+   "decisions": [
+    {
+     "id": 7,
+     "created_at": "2026-12-14T14:35:51+00:00",
+     "strategy_id": 6,
+     "portfolio_id": null,
+     "action": "research",
+     "reason": "",
+     "stage": "PROPOSED",
+     "via": "dashboard"
+    }
+   ],
+   "backtests": [
+    {
+     "id": 4,
+     "created_at": "2026-12-14T14:47:54+00:00",
+     "strategy_id": 6,
+     "kind": "stopped",
+     "trial_hash": "",
+     "verdict": "FAIL",
+     "result": {
+      "verdict": "FAIL",
+      "gates": [],
+      "stopped_early": "In-sample the price-proxy version of the spread-widening trigger takes a position only twice in 15 years (both in Jul-Aug 2007 when DGS2>=4%), earning Sharpe 0.12 net of rf with 2 trades; the OAS-based idea as proposed cannot fire at all in-sample because BAML OAS history only starts 2023-12. No edge and far fewer than 30 trades, so the holdout stays closed.",
+      "trials": 8,
+      "trial_sharpes": [
+       0.1191765397327179,
+       0.1191765397327179,
+       0.1191765397327179,
+       0.1265734248472715,
+       0.1191765397327179,
+       0.11909492640021038,
+       0.1191765397327179,
+       0.15605298258003547
+      ]
+     }
+    }
+   ],
+   "execution": []
+  }
+ ],
+ "portfolio": {
+  "nav": 999899.52,
+  "total_return": -0.0001,
+  "positions": [
+   {
+    "ticker": "DBC",
+    "contract": "DBC",
+    "units": 1666.0,
+    "entry_usd": 47864.18,
+    "usd": 47864.18,
+    "price": 28.73,
+    "pnl": 0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "EFA",
+    "contract": "EFA",
+    "units": 486.0,
+    "entry_usd": 47841.84,
+    "usd": 47841.84,
+    "price": 98.44,
+    "pnl": 0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "GLD",
+    "contract": "GLD",
+    "units": -140.0,
+    "entry_usd": -47710.6,
+    "usd": -47710.6,
+    "price": 340.79,
+    "pnl": -0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "HYG",
+    "contract": "HYG",
+    "units": 629.0,
+    "entry_usd": 47879.48,
+    "usd": 47879.48,
+    "price": 76.12,
+    "pnl": 0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "IEF",
+    "contract": "IEF",
+    "units": -522.0,
+    "entry_usd": -47883.06,
+    "usd": -47883.06,
+    "price": 91.73,
+    "pnl": -0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "SPY",
+    "contract": "SPY",
+    "units": 68.0,
+    "entry_usd": 47959.72,
+    "usd": 47959.72,
+    "price": 705.29,
+    "pnl": 0.0,
+    "as_of": "2026-12-11"
+   },
+   {
+    "ticker": "UUP",
+    "contract": "UUP",
+    "units": 1586.0,
+    "entry_usd": 47849.62,
+    "usd": 47849.62,
+    "price": 30.17,
+    "pnl": 0.0,
+    "as_of": "2026-12-11"
+   }
+  ],
+  "weights": {
+   "DBC": 0.04787,
+   "EFA": 0.04785,
+   "GLD": -0.04772,
+   "HYG": 0.04788,
+   "IEF": -0.04789,
+   "SPY": 0.04796,
+   "UUP": 0.04785
+  },
+  "gross": 0.335
+ },
+ "portfolio_proposal_3": {
+  "source": "WorkSwarm log, 23:36-23:39",
+  "allocation": 0.2234,
+  "expected_excess_of_nav": 0.0024,
+  "gross": 0.335,
+  "modelled_vol": 0.025,
+  "worst_stress": {
+   "Credit stress": -0.0161
+  },
+  "trading_cost_usd": 100.48
+ }
+}

@@ -2,6 +2,7 @@
 
 from datetime import date
 from enum import StrEnum
+from graphlib import CycleError, TopologicalSorter
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -78,11 +79,63 @@ class Source(Record):
     available_at: date = Field(description="When the source was published")
 
 
+class Box(Record):
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]{0,29}$")
+    label: str = Field(min_length=3, max_length=60)
+    kind: Literal["cause", "mechanism", "signal", "outcome", "confounder"]
+
+
+class Arrow(Record):
+    model_config = ConfigDict(serialize_by_alias=True)
+
+    from_: str = Field(alias="from")
+    to: str
+    sign: Literal["+", "-"] = Field(description="'+' pushes the target up, '-' pushes it down")
+    why: str = Field(min_length=10, max_length=240)
+
+
+class CausalGraph(Record):
+    """The analyst's claim about why the return exists. It is not evidence and is never scored."""
+
+    boxes: list[Box] = Field(min_length=3, max_length=10)
+    arrows: list[Arrow] = Field(min_length=2, max_length=20)
+
+    @model_validator(mode="after")
+    def _check(self):
+        ids = [b.id for b in self.boxes]
+        if len(set(ids)) != len(ids):
+            raise ValueError("causal graph: box ids must be unique")
+        pairs = [(a.from_, a.to) for a in self.arrows]
+        if unknown := sorted({i for p in pairs for i in p} - set(ids)):
+            raise ValueError(f"causal graph: arrows use unknown boxes: {', '.join(unknown)}")
+        if len(set(pairs)) != len(pairs):
+            raise ValueError("causal graph: only one arrow is allowed from one box to another")
+        kinds = [b.kind for b in self.boxes]
+        if kinds.count("outcome") != 1:
+            raise ValueError("causal graph: exactly one box must be the outcome")
+        for kind in ("cause", "confounder"):
+            if kind not in kinds:
+                raise ValueError(f"causal graph: at least one box must be a {kind}")
+        targets = {i: {to for frm, to in pairs if frm == i} for i in ids}
+        try:
+            order = list(TopologicalSorter(targets).static_order())  # targets come before the boxes that point at them
+        except CycleError as exc:
+            raise ValueError("causal graph: arrows must not form a loop") from exc
+        leads = {ids[kinds.index("outcome")]}
+        for i in order:
+            if targets[i] & leads:
+                leads.add(i)
+        if stray := sorted(set(ids) - leads):
+            raise ValueError(f"causal graph: every box must lead to the outcome; these do not: {', '.join(stray)}")
+        return self
+
+
 class Proposal(Record):
     title: str = Field(min_length=8, max_length=120)
     thesis: str = Field(min_length=80)
     why_now: str = Field(min_length=40)
     signal_rules: str = Field(min_length=40, description="Plain-language entry, exit and sizing rules")
+    causal_graph: CausalGraph
     fingerprint: Fingerprint
     risks: list[str] = Field(min_length=2)
     falsifier: str = Field(min_length=20, description="What would prove the idea wrong")

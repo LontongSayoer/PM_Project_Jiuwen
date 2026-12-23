@@ -1,0 +1,34 @@
+strategy_id: 14
+hypothesis: Silver is roughly half industrial demand (solar, EVs, grids) while gold is a pure safe-haven,
+  so after gold's 2026 unwind the gold/silver ratio stretched to ~86; in a risk-on melt-up the industrial
+  bid revives and gold's haven premium has no marginal buyer, and the thin silver market's shorts plus
+  gold's remaining haven buyers keep paying as the ratio mean-reverts.
+instruments:
+- GLD
+- SLV
+macro:
+- VIX
+- SPX
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-15'
+params:
+  lookback: 200
+  z_thresh: 1.0
+  vix_entry: 22.0
+  vix_exit: 25.0
+  spx_lookback: 200
+  max_hold: 40
+  hard_stop: 1.1
+  cooldown: 10
+  leg_size: 0.15
+neighbours:
+- {lookback: 120}
+- {lookback: 250}
+- {z_thresh: 0.5}
+- {z_thresh: 1.5}
+- {max_hold: 30}
+- {hard_stop: 1.05}
+rebalance: weekly
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

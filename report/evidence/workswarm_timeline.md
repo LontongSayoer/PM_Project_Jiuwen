@@ -22,3 +22,19 @@ leader model `deepseek-v4-flash-0731`. Times are from the log. Up to 22:28 the l
 | 22:25 | User | "morning meeting" (second) |
 | 22:26 | Leader | Files a risk report with two false statements: ideas still awaiting a decision, and all 11 assumptions checked and HOLDING |
 | 22:26-    | 3 analyst subagents | Run in parallel; ideas 4, 5 and 6 recorded as novel |
+| 22:33 | Leader | Three proposals confirmed in the desk record |
+| 22:35-22:50 | User, researcher 6 | Idea 6 queued on the dashboard, then "research 6". FAIL, stopped. Credit-spread data start in December 2023, so a price stand-in was tuned on 2023-2026 data |
+| 22:59 | User | "Yes sure" to testing ideas 4 and 5. Leader records two `research` decisions |
+| 23:00-23:10 | Researchers 4 and 5 | Run in parallel. Idea 4: holdout opened, FAIL on drawdown. Idea 5: FAIL, stopped |
+| 23:19 | User | "If a verdict fail, I cannot execute?" Leader tries `decide execution` on ideas 5 and 4; the desk refuses both |
+| 23:23 | User | "I want a pass result for demonstration purposes and testing the execution and portfolio functions" |
+| 23:24-23:25 | Leader | Screens seven rules on the full history, outside the trial log. Offers three options: overrule idea 4, loosen the gates, keep searching |
+| 23:27 | User | "do option 1" |
+| 23:28 | Leader | Records `execution 4`, reason "drawdown acceptable for demo sleeve" (offered in option 1) |
+| 23:28-23:36 | Execution analyst | CONDITIONAL: confirm short borrow; confirm margin rules |
+| 23:36 | Leader | Records `approve 4`, reason "demo sleeve; drawdown and deflated sharpe accepted" (leader's wording) |
+| 23:36-23:39 | PM assistant | Proposal 3: 22.34% allocation. Advice: accept once the two conditions are confirmed |
+| 23:40 | Leader | Records `accept 3 --portfolio`. Idea 4 is LIVE; NAV $999,899.52 |
+
+Up to 23:43 the leader made 229 tool calls: 121 shell, 34 file reads, 13 file writes, 5 file edits, 17 subagent spawns,
+14 waits, 4 web searches, 21 other. 13 shell calls read `data/pmdesk.db` directly. `ask_user` was never called.

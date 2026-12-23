@@ -5,10 +5,11 @@ disable-model-invocation: true
 Run the daily meeting.
 
 1. Run the `risk-manager` agent: "Run today's macro board and write the morning report."
-2. When it finishes, run `analyst-equity`, `analyst-macro` and `analyst-systematic` in parallel: "Propose one new strategy for today."
+2. When it finishes, run `analyst-equity`, `analyst-macro` and `analyst-systematic` in parallel: "Propose one new strategy for today, with its causal graph."
 3. Present to me, briefly:
    - Risk status and the two or three changes that matter, with any effect on holdings.
    - A table of proposals: ID, idea, why it should work, main risk, nearest past idea and score. Mark borderline matches clearly and include why the earlier idea was rejected.
+   - Under the table, each idea's main causal chain in one line, from `./desk show ID`: cause → (+) mechanism → (+) outcome. Call it the analyst's claim, not a tested result. The full graph is on the dashboard's IDEAS screen.
    - Anything already waiting for me (`./desk queue` and strategies in RESEARCHED or EXECUTION_REVIEWED).
 4. End with my options: `/research ID`, `/reject ID "reason"`, or the dashboard (`./desk dashboard`).
 

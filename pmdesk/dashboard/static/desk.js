@@ -25,8 +25,13 @@ function md(src){
       const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>inline(c.trim()));
       const body=rows.filter((r,k)=>k&&!/^[\s|:-]+$/.test(r));
       out.push(`<div style="overflow-x:auto"><table><tr>${cells(rows[0]).map(c=>`<th>${c}</th>`).join("")}</tr>${body.map(r=>`<tr>${cells(r).map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`);continue}
-    if(/^\s*([-*]|\d+\.)\s/.test(l)){const it=[];while(i<ls.length&&/^\s*([-*]|\d+\.)\s/.test(ls[i]))it.push(`<li>${inline(ls[i++].replace(/^\s*([-*]|\d+\.)\s/,""))}</li>`);out.push(`<ul>${it.join("")}</ul>`);continue}
-    if(/^#+\s/.test(l))out.push(`<h3>${inline(l.replace(/^#+\s/,""))}</h3>`);else if(l.trim())out.push(`<p>${inline(l)}</p>`);
+    const item=/^\s*([-*]|\d+\.)\s/,special=x=>!x.trim()||item.test(x)||/^#+\s/.test(x)||/^\s*\|/.test(x);
+    if(item.test(l)){const it=[];while(i<ls.length&&item.test(ls[i])){let s=ls[i++].replace(item,"");
+        while(i<ls.length&&!special(ls[i]))s+=" "+ls[i++].trim();  // a wrapped bullet continues on the next lines
+        it.push(`<li>${inline(s)}</li>`)}
+      out.push(`<ul>${it.join("")}</ul>`);continue}
+    if(/^#+\s/.test(l)){out.push(`<h3>${inline(l.replace(/^#+\s/,""))}</h3>`);i++;continue}
+    if(l.trim()){let s=l.trim();i++;while(i<ls.length&&!special(ls[i]))s+=" "+ls[i++].trim();out.push(`<p>${inline(s)}</p>`);continue}
     i++}
   return `<div class="md">${out.join("")}</div>`}
 
@@ -36,7 +41,7 @@ let S=null,book=null,screen="DESK",pick={},charts=[],filter="";
 
 async function api(path,body){
   const r=await fetch(path,body?{method:"POST",headers:{"Content-Type":"application/json","X-PM-Desk":"1"},body:JSON.stringify(body)}:{});
-  const j=await r.json().catch(()=>({error:"The desk did not respond properly."}));
+  const j=await r.json().catch(()=>({error:r.status===404?"The dashboard server is older than this page. Restart it with ./desk dashboard.":"The desk did not respond properly."}));
   if(!r.ok)throw new Error(j.error||"Request failed");return j}
 let hide;
 function say(t,bad){const m=$("#msg");m.textContent=t;m.className=bad?"err":"";m.hidden=false;clearTimeout(hide);hide=setTimeout(()=>m.hidden=true,bad?9000:5000)}
@@ -59,15 +64,45 @@ function chrome(){
 function actions(id,buttons,verb="reject"){return `<form class="act" data-id="${id}"><input name="reason" aria-label="Reason" placeholder="Reason (required to ${verb})">${buttons.map(([a,t,c])=>`<button type="button" data-act="${a}" class="${c}">${t}</button>`).join("")}</form>`}
 const rowOf=(s,cells)=>`<tr class="pick ${pick[screen]===s.id?"sel":""}" data-pick="${s.id}" tabindex="0"><td class="cy">${s.id}</td>${cells}</tr>`;
 
+// Causal graph: boxes sit in columns by their longest path to the outcome, so every arrow runs left to right.
+const KINDS={cause:"Cause",mechanism:"Mechanism",signal:"Signal",confounder:"Confounder",outcome:"Outcome"};
+function wrap(t,n){const out=[""];for(let w of t.split(/\s+/)){while(w.length>n){if(out.at(-1))out.push("");out[out.length-1]=w.slice(0,n);w=w.slice(n);out.push("")}
+    const l=out.at(-1);if(l&&(l+" "+w).length>n)out.push(w);else out[out.length-1]=l?l+" "+w:w}return out.filter(Boolean)}
+function causal(p){const g=p.causal_graph,late=p.causal_graph_added;
+  if(!g)return '<p class="dim">No causal graph recorded. This idea was proposed before graphs were required.</p>';
+  const W=160,GAP=48,ROW=16,PAD=14,by=Object.fromEntries(g.boxes.map(b=>[b.id,b])),dist={};
+  const far=id=>dist[id]??=Math.max(0,...g.arrows.filter(a=>a.from===id).map(a=>1+far(a.to)));
+  const deep=Math.max(...g.boxes.map(b=>far(b.id))),cols=Array.from({length:deep+1},()=>[]);
+  const add=(col,lines,b)=>{const n={col,b,lines,h:b?lines.length*ROW+30:12,near:[]};cols[col].push(n);return n};
+  const node=Object.fromEntries(g.boxes.map(b=>[b.id,add(deep-dist[b.id],wrap(b.label,19),b)]));
+  // An arrow that skips columns passes through invisible stops, which keeps it clear of the boxes between.
+  const lines=g.arrows.map(a=>{const s=node[a.from],t=node[a.to],path=[s];for(let c=s.col+1;c<t.col;c++)path.push(add(c,[],null));path.push(t);
+    path.slice(1).forEach((n,i)=>{n.near.push(path[i]);path[i].near.push(n)});return{a,path}});
+  const stack=c=>{let y=0;c.forEach(n=>{n.y=y+n.h/2;y+=n.h+22});c.forEach(n=>n.y-=(y-22)/2)};
+  cols.forEach(stack);
+  for(let k=0;k<8;k++)(k%2?[...cols].reverse():cols).forEach((c,i)=>{const at=k%2?deep-i:i,side=k%2?1:-1;
+    const pull=n=>{const m=n.near.filter(x=>x.col===at+side);return m.length?m.reduce((s,x)=>s+x.y,0)/m.length:n.y};
+    const want=new Map(c.map(n=>[n,pull(n)]));c.sort((p,q)=>want.get(p)-want.get(q));stack(c)});
+  const all=cols.flat(),top=Math.min(...all.map(n=>n.y-n.h/2))-PAD,H=Math.max(...all.map(n=>n.y+n.h/2))+PAD-top,w=(deep+1)*W+deep*GAP+4;
+  const x=n=>2+n.col*(W+GAP),y=n=>n.y-top,cls=a=>a.sign==="+"?"plus":"minus";
+  const draw=({a,path})=>{let d="",mx,my;path.slice(1).forEach((n,i)=>{const p=path[i],x0=x(p)+W,y0=y(p),x1=x(n)-(n.b?7:0),y1=y(n),m=(x0+x1)/2;
+      d+=`${i?"L":"M"}${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}`;if(!i){mx=m;my=(y0+y1)/2}});
+    return `<g class="${cls(a)}"><path d="${d}"/><path class="tip" d="M${x(path.at(-1))-1} ${y(path.at(-1))}l-8 -4.5v9z"/><circle cx="${mx}" cy="${my}" r="9"/><text x="${mx}" y="${my+4.5}">${a.sign==="+"?"+":"\u2212"}</text></g>`};
+  const box=n=>{const t=y(n)-n.h/2;return `<g class="k-${esc(n.b.kind)}"><rect x="${x(n)}" y="${t}" width="${W}" height="${n.h}"/><text class="kind" x="${x(n)+8}" y="${t+16}">${KINDS[n.b.kind]}</text>${n.lines.map((l,i)=>`<text x="${x(n)+8}" y="${t+33+i*ROW}">${esc(l)}</text>`).join("")}</g>`};
+  return `${late?`<p class="warn">Added later (${esc(late)}), based on the saved proposal. The analyst did not write this graph.</p>`:""}<p class="dim">${late?"A reading of the analyst's argument":"The analyst's claim about cause and effect"}, not a tested result. + pushes the next box up, \u2212 pushes it down. A confounder is something else that could explain the return.</p>
+  <div class="cg" tabindex="0" role="group" aria-label="Causal graph, scrollable"><svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="Causal graph. Each arrow is explained in the list below.">${lines.map(draw).join("")}${all.filter(n=>n.b).map(box).join("")}</svg></div>
+  <ul class="cgl">${g.arrows.map(a=>`<li><span class="white">${esc(by[a.from].label)}</span> <b class="${cls(a)}">${a.sign==="+"?"+ raises":"\u2212 lowers"}</b> <span class="white">${esc(by[a.to].label)}</span>: ${esc(a.why)}</li>`).join("")}</ul>`}
+
 function proposal(d){const p=d.proposal,f=p.fingerprint,n=d.nearest;
   return `<div class="in"><p>${tag(d.status)} ${tag(f.asset_class)} ${tag(f.signal_family)} ${tag(f.horizon)} ${tag(f.direction)}</p>
   ${n?`<p class="${n.score>=.4?"warn":"dim"}">Nearest past idea: ${n.id}. ${esc(n.title)} (${num(n.score*100,0)}% similar)${n.rejection_reason?`, rejected because: ${esc(n.rejection_reason)}`:""}</p>`:""}
-  <h3>Why it should work</h3><p>${esc(p.thesis)}</p><h3>Why now</h3><p>${esc(p.why_now)}</p><h3>Rules</h3><p>${esc(p.signal_rules)}</p>
+  <h3>Why it should work</h3><p>${esc(p.thesis)}</p><h3>Causal graph</h3>${causal(p)}<h3>Why now</h3><p>${esc(p.why_now)}</p><h3>Rules</h3><p>${esc(p.signal_rules)}</p>
   <h3>Instruments</h3><p class="white">${esc(f.instruments.join(", "))}</p><h3>Risks</h3>${list(p.risks)}<h3>What would prove it wrong</h3><p>${esc(p.falsifier)}</p>
   <h3>How it differs</h3><p>${esc(p.difference_from_nearest)}</p>
   <h3>Assumptions</h3>${assume(d.assumptions)}<h3>Sources</h3><ul>${p.sources.map(s=>`<li>${link(s.url,s.title)} <span class="dim">${esc(s.available_at)}</span></li>`).join("")}</ul></div>`}
 const rule=t=>t?`${t.series} ${t.measure==="level"?"":t.measure+" "}${t.op} ${t.value}`:"judgement";
 const assume=a=>table(["State","Assumption","Holds while",">Now","By"],a.map(x=>`<tr><td>${tag(x.checked_at||!x.trigger?x.status:"not checked")}</td><td>${esc(x.text)}</td><td>${esc(rule(x.trigger))}</td><td class="r">${num(x.last_value)}</td><td class="dim">${esc(x.author)}</td></tr>`));
+const GROWTH=`<div class="in"><div class="pbtn" id="pw"></div><div class="chart"><canvas id="eq" role="img" aria-label="Growth of $1 against the benchmark"></canvas></div><div class="chart s"><canvas id="dd" role="img" aria-label="Drawdown"></canvas></div><div id="cmp"></div><p class="dim" id="eqnote">Loading…</p></div>`;
 const kpi=o=>`<div class="kpis">${o.map(([k,v,c])=>`<div><span>${esc(k)}</span><b class="${c||""}">${v}</b></div>`).join("")}</div>`;
 
 const VIEWS={
@@ -89,13 +124,15 @@ const VIEWS={
  async QR(){const rows=S.strategies.filter(s=>s.backtest);const d=await chosen(rows),b=d?.backtests[0],r=b?.result;
    const rep=d?.reports.find(x=>x.kind==="qr");let body="";
    if(d){const acts=d.status==="RESEARCHED"?[...(b.kind==="holdout"?[["execution","SEND TO EXECUTION","go"],["reopen_holdout","REOPEN HOLDOUT",""]]:[]),["reject","REJECT","no"]]:[];
-     if(r.stopped_early)body=panel(`${d.id}. ${d.title}`,`<div class="in"><p>${tag(b.verdict)} Stopped before the holdout was opened, after ${r.trials} trials.</p><p>${esc(r.stopped_early)}</p></div>`+(acts.length?actions(d.id,acts):""),"c8");
+     if(r.stopped_early)body=panel(`${d.id}. ${d.title}`,`<div class="in"><p>${tag(b.verdict)} Stopped before the holdout was opened, after ${r.trials} trials.</p><p>${esc(r.stopped_early)}</p></div>`+GROWTH+(acts.length?actions(d.id,acts):""),"c8");
      else body=panel(`${d.id}. ${d.title}`,kpi([["Verdict",tag(b.verdict)],["Holdout Sharpe",num(r.holdout.sharpe),sgn(r.holdout.sharpe)],["In-sample Sharpe",num(r.in_sample.sharpe)],["Return a year",pct(r.whole.annual_return),sgn(r.whole.annual_return)],["Worst drawdown",pct(r.whole.max_drawdown),"down"],["Cost a year",pct(r.annual_cost_drag,2)],["Trials",r.trials],["Walk-forward",num(r.walk_forward_sharpe)]])
-       +`<div class="in"><div class="chart"><canvas id="eq" role="img" aria-label="Growth of $1 against ${esc(r.benchmark.ticker)}"></canvas></div><div class="chart s"><canvas id="dd" role="img" aria-label="Drawdown"></canvas></div><p class="dim">Holdout starts ${esc(r.holdout_starts)} (dashed line). Sharpe is return above cash per unit of risk.</p></div>`+(acts.length?actions(d.id,acts):""),"c8",`${r.whole.start} to ${r.whole.end}`);
-     body+=(r.gates.length?panel("GUARDRAILS",table(["","Check",">Result","Needed"],r.gates.map(g=>`<tr title="${esc(g.note)}"><td>${tag(g.status)}</td><td>${esc(g.gate)}${g.note?`<br><span class="dim">${esc(g.note)}</span>`:""}</td><td class="r white">${esc(g.value??"–")}</td><td class="dim">${esc(g.needed)}</td></tr>`)),"c4"):"")
-       +panel("QR REPORT",`<div class="in scroll">${rep?md(rep.body):'<span class="dim">No written report.</span>'}</div>`,"c8");
-     if(r.by_year)body+=panel("BY YEAR",table(["Year",">Return"],Object.entries(r.by_year).reverse().map(([y,v])=>`<tr><td>${y}</td><td class="r ${sgn(v)}">${pct(v)}</td></tr>`)),"c4")}
-   if(r?.curve)later(()=>curves(r));
+       +GROWTH+(acts.length?actions(d.id,acts):""),"c8",`${r.whole.start} to ${r.whole.end}`);
+     body+=panel("TRADES",`<div class="in"><div class="trk"><span><label class="dim">Instrument <select id="tk"></select></label> <label class="dim">Period <select id="tp"></select></label></span><span id="tcount"></span></div><div class="chart"><canvas id="tr" role="img" aria-label="Price with buy and sell points"></canvas></div><p class="dim" id="trnote">Loading trades…</p></div>`,"c12","price and trades")
+     const side=(r.gates.length?panel("GUARDRAILS",table(["","Check",">Result","Needed"],r.gates.map(g=>`<tr title="${esc(g.note)}"><td>${tag(g.status)}</td><td>${esc(g.gate)}${g.note?`<br><span class="dim">${esc(g.note)}</span>`:""}</td><td class="r white">${esc(g.value??"–")}</td><td class="dim">${esc(g.needed)}</td></tr>`))):"")
+       +(r.by_year?panel("BY YEAR",table(["Year",">Return"],Object.entries(r.by_year).reverse().map(([y,v])=>`<tr><td>${y}</td><td class="r ${sgn(v)}">${pct(v)}</td></tr>`))):"");
+     body+=panel("QR REPORT",`<div class="in scroll">${rep?md(rep.body):'<span class="dim">No written report.</span>'}</div>`,side?"c8":"c12")+(side?`<div class="c4 stack">${side}</div>`:"")
+       +panel("CAUSAL GRAPH",`<div class="in">${causal(d.proposal)}</div>`,"c12","from the proposal")}
+   if(d&&b)later(()=>trades(d.id,r));
    return panel("BACKTESTS",table(["ID","Strategy","Verdict","Status"],rows.map(s=>rowOf(s,`<td class="white">${esc(s.title)}</td><td>${tag(s.backtest.verdict)}</td><td>${tag(s.status)}</td>`)),"No backtests yet. Send an idea to the QR first."),"c4")+body},
 
  async EXEC(){const rows=S.strategies.filter(s=>s.execution||s.status==="EXECUTION_QUEUED");const d=await chosen(rows),r=d?.reviews[0]?.result,rep=d?.reports.find(x=>x.kind==="execution");
@@ -150,6 +187,61 @@ function curves(r){const c=r.curve,cut=c.dates.findIndex(d=>d>=r.holdout_starts)
   const opt=(y,show)=>({animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},elements:{point:{radius:0},line:{borderWidth:1.5}},plugins:{legend:{display:show,labels:{color:"#f1e3cc",boxHeight:1,font:{family:"Menlo, monospace"}}}},scales:{x:{ticks:{...tick,maxTicksLimit:9,maxRotation:0,callback(v){return this.getLabelForValue(v).slice(0,4)}},grid},y:{ticks:{...tick,callback:y},grid}}});
   charts.push(new Chart($("#eq"),{type:"line",data:{labels:c.dates,datasets:[{label:"Strategy, after costs",data:c.strategy,borderColor:"#ffa028"},{label:r.benchmark.ticker,data:c.benchmark,borderColor:"#7d8a99"}]},options:opt(v=>"$"+v,true),plugins:[mark]}),
    new Chart($("#dd"),{type:"line",data:{labels:c.dates,datasets:[{label:"Drawdown",data:c.drawdown,borderColor:"#ff5a52",backgroundColor:"#ff5a5233",fill:true}]},options:opt(v=>Math.round(v*100)+"%",false),plugins:[mark]}))}
+let tchart=null,gcharts=[];const tpick={},gpick={};
+function growth(id,T){const box=$("#pw");if(!box)return;const names=["All","10Y","5Y","1Y"].filter(k=>T.windows[k]),bn=T.benchmark==="SPY"?"S&P 500 (SPY)":T.benchmark;
+  const grid={color:"#1d1608"},tick={color:"#b07a35",font:{family:"Menlo, monospace"}};
+  box.innerHTML=names.map(k=>`<button type="button" data-win="${k}">${k.toUpperCase()}</button>`).join("");
+  const diff=(a,b,f)=>{const v=a-b;return `<td class="r ${v>0?"up":v<0?"down":""}">${v>0?"+":""}${f(v)}</td>`};
+  const draw=k=>{gpick[id]=k;const w=T.windows[k],c=w.curve,s=w.strategy,m=w.benchmark,daily=k==="1Y";
+    box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.win===k));
+    const cut=T.holdout_starts&&c.dates[0]<T.holdout_starts&&c.dates.at(-1)>=T.holdout_starts?c.dates.findIndex(d=>d>=T.holdout_starts):-1;
+    const mark={id:"cut",afterDraw(ch){if(cut<0)return;const x=ch.scales.x.getPixelForValue(cut),g=ch.ctx,a=ch.chartArea;g.save();g.strokeStyle="#5ad1ff";g.setLineDash([5,4]);g.beginPath();g.moveTo(x,a.top);g.lineTo(x,a.bottom);g.stroke();g.restore()}};
+    const opt=(y,show)=>({animation:false,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},elements:{point:{radius:0},line:{borderWidth:1.5}},plugins:{legend:{display:show,labels:{color:"#f1e3cc",boxHeight:1,font:{family:"Menlo, monospace"}}}},scales:{x:{ticks:{...tick,maxTicksLimit:9,maxRotation:0,callback(v){return this.getLabelForValue(v).slice(0,daily?7:4)}},grid},y:{ticks:{...tick,callback:y},grid}}});
+    gcharts.forEach(g=>g.destroy());charts=charts.filter(g=>!gcharts.includes(g));
+    gcharts=[new Chart($("#eq"),{type:"line",data:{labels:c.dates,datasets:[{label:"Strategy, after costs",data:c.strategy,borderColor:"#ffa028"},{label:bn,data:c.benchmark,borderColor:"#7d8a99"}]},options:opt(v=>"$"+num(v,2),true),plugins:[mark]}),
+      new Chart($("#dd"),{type:"line",data:{labels:c.dates,datasets:[{label:"Drawdown",data:c.drawdown,borderColor:"#ff5a52",backgroundColor:"#ff5a5233",fill:true}]},options:opt(v=>Math.round(v*100)+"%",false),plugins:[mark]})];
+    charts.push(...gcharts);
+    const row=(name,key,f,lowGood)=>`<tr><td>${name}</td><td class="r white">${f(s[key])}</td><td class="r">${f(m[key])}</td>${lowGood?diff(m[key],s[key],f):diff(s[key],m[key],f)}</tr>`;
+    const p=v=>pct(v,1),n=v=>num(v,2);
+    $("#cmp").innerHTML=`<div class="cmp">`+table([`${k==="All"?"Whole test":"Last "+k.replace("Y"," years").replace("1 years","year")}, ${w.start} to ${w.end}`,">Strategy",">"+bn,">Strategy ahead by"],
+      [row("Total return","total_return",p),row("Return a year","annual_return",p),row("Volatility a year","annual_vol",p,true),row("Sharpe","sharpe",n),row("Worst drawdown","max_drawdown",p,true)])
+      +table(["Period",">Strategy Sharpe",">"+T.benchmark+" Sharpe",">Strategy a year",">"+T.benchmark+" a year"],names.map(j=>{const x=T.windows[j];
+        return `<tr class="${j===k?"sel":""}"><td>${j}</td><td class="r ${sgn(x.strategy.sharpe)}">${n(x.strategy.sharpe)}</td><td class="r">${n(x.benchmark.sharpe)}</td><td class="r ${sgn(x.strategy.annual_return)}">${p(x.strategy.annual_return)}</td><td class="r">${p(x.benchmark.annual_return)}</td></tr>`}))+`</div>`;
+    const inside=T.holdout_starts&&w.start>=T.holdout_starts;
+    $("#eqnote").textContent=(T.source==="full test"?(inside?"This whole window is inside the hidden period. ":cut>=0?`Hidden period starts ${T.holdout_starts} (dashed line). `:"")
+      :`Periods count back from ${T.end}, the end of the in-sample period; the hidden period was never opened, so later years are not shown. `)
+      +"Both lines start at $1. Sharpe is return above cash per unit of risk. Ahead-by for volatility and drawdown is how much lower the strategy's is."};
+  box.onclick=e=>{const k=e.target.closest("[data-win]")?.dataset.win;if(k)draw(k)};
+  draw(names.includes(gpick[id])?gpick[id]:"All")}
+async function trades(id,r){const sel=$("#tk"),per=$("#tp"),note=$("#trnote"),canvas=$("#tr");if(!sel)return;let T;
+  try{T=await api(`/api/strategy/${id}/trades`)}catch(e){note.textContent=e.message;$("#eqnote").textContent=e.message;if(r?.curve&&canvas.isConnected)curves(r);return}
+  if(!canvas.isConnected)return;  // the screen was redrawn while this loaded; the newer call draws
+  growth(id,T);
+  const names=Object.keys(T.tickers),traded=names.filter(n=>T.tickers[n].buys.length+T.tickers[n].sells.length),list=traded.length?traded:names;
+  sel.innerHTML=list.map(n=>`<option>${esc(n)}</option>`).join("");
+  note.textContent=(T.source==="full test"?`Full test, ${T.start} to ${T.end}. Hidden period starts ${T.holdout_starts} (dashed line).`
+    :`In-sample replay, ${T.start} to ${T.end}. The hidden period was never opened, so it is not shown.`)
+    +" Prices are adjusted closes. Dots mark trades at that day's close; bigger dots are bigger trades."+(T.warning?" "+T.warning:"");
+  if(T.warning)note.className="warn";
+  const years=[...new Set(Object.values(T.tickers)[0].dates.map(d=>d.slice(0,4)))];
+  per.innerHTML=`<option value="">All</option>`+years.map(y=>`<option>${y}</option>`).join("");
+  const draw=(n,yr)=>{tpick[id]={n,yr};const all=T.tickers[n],keep=p=>!yr||p.date.startsWith(yr),first=yr?all.dates.findIndex(d=>d.startsWith(yr)):0,last=yr?all.dates.findLastIndex(d=>d.startsWith(yr))+1:all.dates.length;
+    const x={dates:all.dates.slice(first,last),close:all.close.slice(first,last),buys:all.buys.filter(keep),sells:all.sells.filter(keep)};
+    $("#tcount").innerHTML=`<span class="up">●</span> ${x.buys.length} buys &nbsp;<span class="down">●</span> ${x.sells.length} sells`;
+    const cut=T.holdout_starts&&x.dates[0]<T.holdout_starts?x.dates.findIndex(d=>d>=T.holdout_starts):-1,grid={color:"#1d1608"},tick={color:"#b07a35",font:{family:"Menlo, monospace"}};
+    const dots=(pts,col,label)=>({label,data:pts.map(p=>({x:p.date,y:p.price,p})),showLine:false,borderColor:col,backgroundColor:col,
+      pointRadius:pts.map(p=>Math.min(5,2+Math.sqrt(Math.abs(p.size))*12)),pointHoverRadius:6});
+    const mark={id:"cut",afterDraw(ch){if(cut<0)return;const px=ch.scales.x.getPixelForValue(cut),g=ch.ctx,a=ch.chartArea;g.save();g.strokeStyle="#5ad1ff";g.setLineDash([5,4]);g.beginPath();g.moveTo(px,a.top);g.lineTo(px,a.bottom);g.stroke();g.restore()}};
+    const side=p=>`${p.size>0?"Buy":"Sell"} ${pct(Math.abs(p.size),1)} of capital at $${num(p.price,2)}; now ${p.after>0.0005?"long "+pct(p.after,1):p.after<-0.0005?"short "+pct(-p.after,1):"flat"}`;
+    if(tchart){tchart.destroy();charts=charts.filter(c=>c!==tchart)}
+    tchart=new Chart(canvas,{type:"line",data:{labels:x.dates,datasets:[{label:n,data:x.close,borderColor:"#ffa028",borderWidth:1.2,pointRadius:0,pointHoverRadius:0,order:3},
+      dots(x.buys,"#3ddc6f","Buy"),dots(x.sells,"#ff5a52","Sell")]},
+      options:{animation:false,maintainAspectRatio:false,interaction:{mode:"nearest",intersect:true},
+        plugins:{legend:{display:false},tooltip:{filter:i=>i.datasetIndex>0,callbacks:{title:i=>i[0]?.raw?.p?.date??"",label:i=>side(i.raw.p)}}},
+        scales:{x:{ticks:{...tick,maxTicksLimit:9,maxRotation:0,callback(v){return this.getLabelForValue(v).slice(0,yr?7:4)}},grid},y:{ticks:{...tick,callback:v=>"$"+v},grid}}},plugins:[mark]});
+    charts.push(tchart)};
+  const was=tpick[id],n=list.includes(was?.n)?was.n:list[0],yr=years.includes(was?.yr)?was.yr:"";
+  sel.value=n;per.value=yr;sel.onchange=per.onchange=()=>draw(sel.value,per.value);draw(n,yr)}
 function tv(r){const el=$("#tv");if(!el)return;
   if(!r.embed){el.style.height="auto";el.innerHTML=`<p class="in">${link("https://www.tradingview.com/chart/?symbol="+encodeURIComponent(r.tv),"Open this chart on TradingView")}</p>`;return}
   const box=document.createElement("div");box.className="tradingview-widget-container";box.style.height="100%";

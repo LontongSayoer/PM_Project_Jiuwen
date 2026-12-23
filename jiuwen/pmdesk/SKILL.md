@@ -62,8 +62,8 @@ When the PM asks for a command:
 **morning meeting**
 1. Run `./desk macro run` (takes ~1 min) — or note the PM should run it; prefetch happens via `./desk macro run`.
 2. Spawn `risk-manager` ("Run today's macro board and write the morning report").
-3. When it finishes, spawn `analyst-equity`, `analyst-macro`, `analyst-systematic` in parallel ("Propose one new strategy for today").
-4. Present: risk status + the 2-3 changes that matter; a table of proposals (ID, idea, why it should work, main risk, nearest past idea + score); anything already waiting (`./desk queue`).
+3. When it finishes, spawn `analyst-equity`, `analyst-macro`, `analyst-systematic` in parallel ("Propose one new strategy for today, with its causal graph").
+4. Present: risk status + the 2-3 changes that matter; a table of proposals (ID, idea, why it should work, main risk, nearest past idea + score); under it, each idea's main causal chain in one line (`cause → (+) mechanism → (+) outcome`, from `./desk show ID`), called the analyst's claim, not a tested result, with the full graph on the dashboard's IDEAS screen; anything already waiting (`./desk queue`).
 
 **research N**
 1. `./desk show N`. If PROPOSED → record the PM decision `./desk decide research N` **after ask_user**. If already RESEARCH_QUEUED, continue. Otherwise stop and report status.

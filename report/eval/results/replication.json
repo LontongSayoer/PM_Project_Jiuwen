@@ -112,6 +112,77 @@
    ],
    "max_abs_gap": 0.0004,
    "max_abs_gap_first_draft": 0.0046
+  },
+  "5": {
+   "base": {
+    "sharpe": 0.395,
+    "annual_return": 0.0352,
+    "annual_vol": 0.0746,
+    "max_drawdown": 0.2097,
+    "entries": 178
+   },
+   "independent_sharpes": [
+    0.395,
+    0.189,
+    0.257,
+    0.322,
+    0.39
+   ],
+   "desk_sharpes_sorted": [
+    0.189,
+    0.257,
+    0.322,
+    0.39,
+    0.395
+   ],
+   "independent_sorted": [
+    0.189,
+    0.257,
+    0.322,
+    0.39,
+    0.395
+   ],
+   "max_abs_gap": 0.0004
+  },
+  "6": {
+   "base": {
+    "sharpe": 0.119,
+    "annual_return": 0.0081,
+    "annual_vol": 0.0011,
+    "max_drawdown": 0.0015,
+    "entries": 4
+   },
+   "independent_sharpes": [
+    0.119,
+    0.119,
+    0.119,
+    0.156,
+    0.127,
+    0.119,
+    0.119,
+    0.119
+   ],
+   "desk_sharpes_sorted": [
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.127,
+    0.156
+   ],
+   "independent_sorted": [
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.119,
+    0.127,
+    0.156
+   ],
+   "max_abs_gap": 0.0004
   }
  },
  "buy_and_hold": {
@@ -128,6 +199,111 @@
    "annual_vol": 0.148,
    "max_drawdown": 0.2659,
    "entries": 1
+  }
+ },
+ "idea_5_exit_4": {
+  "missed_exit": 0.322,
+  "closure_removed": 0.363
+ },
+ "idea_4": {
+  "whole": {
+   "sharpe": 0.288,
+   "annual_return": 0.0427,
+   "annual_vol": 0.1119,
+   "max_drawdown": 0.28
+  },
+  "in_sample": {
+   "sharpe": 0.192,
+   "annual_return": 0.0236,
+   "annual_vol": 0.1133,
+   "max_drawdown": 0.28
+  },
+  "holdout": {
+   "sharpe": 0.592,
+   "annual_return": 0.1023,
+   "annual_vol": 0.1078,
+   "max_drawdown": 0.1483
+  },
+  "spy_holdout": {
+   "sharpe": 0.403,
+   "annual_return": 0.0992,
+   "annual_vol": 0.1755,
+   "max_drawdown": 0.245
+  },
+  "entries": 191,
+  "neighbours": [
+   0.254,
+   0.289,
+   0.3,
+   0.266,
+   0.3,
+   0.242
+  ],
+  "sharpe_at_double_cost": 0.246,
+  "desk_sharpe_at_double_cost": 0.25,
+  "desk_entries": 191,
+  "sharpe_pairs_desk_mine": [
+   [
+    0.288,
+    0.288
+   ],
+   [
+    0.192,
+    0.192
+   ],
+   [
+    0.592,
+    0.592
+   ],
+   [
+    0.254,
+    0.254
+   ],
+   [
+    0.289,
+    0.289
+   ],
+   [
+    0.3,
+    0.3
+   ],
+   [
+    0.266,
+    0.266
+   ],
+   [
+    0.3,
+    0.3
+   ],
+   [
+    0.242,
+    0.242
+   ]
+  ],
+  "max_abs_sharpe_gap": 0.0,
+  "max_abs_gap_other_measures": 0.0,
+  "portfolio": {
+   "allocation": 0.2234,
+   "units": {
+    "DBC": 1666.0,
+    "EFA": 486.0,
+    "GLD": -140.0,
+    "HYG": 629.0,
+    "IEF": -522.0,
+    "SPY": 68.0,
+    "UUP": 1586.0
+   },
+   "desk_units": {
+    "DBC": 1666.0,
+    "EFA": 486.0,
+    "GLD": -140.0,
+    "HYG": 629.0,
+    "IEF": -522.0,
+    "SPY": 68.0,
+    "UUP": 1586.0
+   },
+   "units_match": true,
+   "cost_usd": 100.5
   }
  }
 }

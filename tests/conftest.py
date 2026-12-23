@@ -28,6 +28,20 @@ def desk(tmp_path, monkeypatch):
     return table
 
 
+GRAPH = {
+    "boxes": [{"id": "fed", "label": "Fed changes course", "kind": "cause"},
+              {"id": "slow", "label": "Investors react slowly", "kind": "mechanism"},
+              {"id": "trend", "label": "Three-month price trend", "kind": "signal"},
+              {"id": "ret", "label": "Strategy return", "kind": "outcome"},
+              {"id": "growth", "label": "Growth scare lifts bonds", "kind": "confounder"}],
+    "arrows": [{"from": "fed", "to": "slow", "sign": "+", "why": "New policy takes time to digest"},
+               {"from": "slow", "to": "trend", "sign": "+", "why": "Delayed buying makes prices drift"},
+               {"from": "trend", "to": "ret", "sign": "+", "why": "Holding the trend earns the drift"},
+               {"from": "growth", "to": "trend", "sign": "+", "why": "Safe-haven buying also moves prices"},
+               {"from": "growth", "to": "ret", "sign": "+", "why": "Bonds gain whatever the Fed does"}],
+}
+
+
 def proposal(**over) -> dict:
     base = {
         "title": "Treasury trend following after Fed pivots",
@@ -35,6 +49,7 @@ def proposal(**over) -> dict:
                   "three months once the Federal Reserve changes course.",
         "why_now": "The Federal Reserve has just changed direction and positioning data show investors are still catching up.",
         "signal_rules": "Hold TLT when its three-month return is positive, otherwise hold cash. Review every month end.",
+        "causal_graph": GRAPH,
         "fingerprint": {"asset_class": "rates", "signal_family": "momentum", "driver": "Slow investor reaction to central bank policy changes",
                         "instruments": ["TLT"], "horizon": "months", "direction": "long"},
         "risks": ["Sharp reversals", "Inflation shock"], "falsifier": "Trend returns vanish after policy turning points",

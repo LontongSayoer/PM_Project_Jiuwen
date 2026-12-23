@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-HERE = Path(__file__).parent
+HERE = Path(__file__).parent / "report"
 R = json.loads((HERE / "eval/results/guardrails.json").read_text())
 W, H = 6.6, 3.9
 MARK = {"a": r"\fill ({x},{y}) circle (1.6pt);", "b": r"\fill ({x},{y}) ++(-1.6pt,-1.6pt) rectangle ++(3.2pt,3.2pt);",

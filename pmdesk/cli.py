@@ -10,7 +10,7 @@ import yaml
 from pydantic import ValidationError
 
 from pmdesk import db, decisions, memory, novelty
-from pmdesk.models import Assumption, Proposal, Status
+from pmdesk.models import Assumption, CausalGraph, Proposal, Status
 from pmdesk.settings import DeskError, strategy_dir
 
 REPORTS = {"morning": "risk-manager", "qr": "quant-researcher", "execution": "execution-analyst", "portfolio": "pm-assistant"}
@@ -56,6 +56,18 @@ def cmd_check(con, a):
     new = Proposal.model_validate(_read(a.file)).model_dump(mode="json")
     matches = novelty.compare(new, db.rows(con, "SELECT * FROM strategies"))
     return {"outcome": novelty.judge(matches), "nearest": [m | {"rejection_reason": novelty.rejection_reason(con, m["id"])} for m in matches[:3]]}
+
+
+def cmd_graph(con, a):
+    """Fill in a graph for an idea proposed before graphs were required. An existing graph is never replaced."""
+    old = db.strategy(con, a.id)["proposal"]
+    if old.get("causal_graph"):
+        raise DeskError(f"strategy {a.id} already has a causal graph; it can't be replaced")
+    graph = CausalGraph.model_validate(_read(a.file).get("causal_graph")).model_dump(mode="json")
+    added = db.now()[:10]
+    con.execute("UPDATE strategies SET proposal=? WHERE id=?",
+                (json.dumps(old | {"causal_graph": graph, "causal_graph_added": added}), a.id))
+    return {"strategy_id": a.id, "causal_graph_added": added}
 
 
 def cmd_assume(con, a):
@@ -166,6 +178,9 @@ def parser() -> argparse.ArgumentParser:
     q = add("propose", cmd_propose, "submit a proposal")
     q.add_argument("file")
     q.add_argument("--analyst", required=True, choices=["analyst-equity", "analyst-macro", "analyst-systematic"])
+    q = add("graph", cmd_graph, "add a causal graph, marked 'added later', to an old idea that has none")
+    q.add_argument("id", type=int)
+    q.add_argument("file")
     q = add("assume", cmd_assume, "add an assumption to a strategy")
     q.add_argument("id", type=int)
     q.add_argument("file")

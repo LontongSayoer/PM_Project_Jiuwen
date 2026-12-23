@@ -1,0 +1,41 @@
+strategy_id: 13
+hypothesis: 'Cap-weighted benchmark holders and momentum/retail flow must stay long consumer discretionary
+  (XLY: Amazon, Tesla, Home Depot, McDonald''s) whatever the consumer does, while credit-card delinquencies
+  at post-GFC records, 14-year-high charge-offs and a stalling retail-sales line show the marginal borrower
+  is exhausted; staples (XLP) and healthcare (XLV) have stable cash flows and cheaper valuations (healthcare
+  18.6x forward earnings vs tech 27.6x), so as HY OAS widens into a melt-up, de-risking funds and hedge
+  funds rotate into defensives and the crowded XLY long side keeps paying the spread.'
+instruments:
+- XLP
+- XLV
+- XLY
+- HYG
+- LQD
+macro:
+- VIX
+benchmark: SPY
+start: '2007-01-01'
+end: '2026-12-15'
+params:
+  cr_level_entry: -0.02
+  cr_chg21_entry: -0.005
+  cr_chg21_exit: 0.003
+  ratio_chg20_floor: -0.01
+  vix_entry_max: 30.0
+  vix_exit_min: 35.0
+  ratio_stop: 0.05
+  max_hold: 120
+  reentry_ban: 10
+  sleeve_vol_cap: 0.0
+  vol_window: 20
+neighbours:
+- cr_level_entry: -0.015
+- cr_chg21_entry: -0.003
+- vix_entry_max: 25.0
+- max_hold: 60
+- ratio_stop: 0.03
+- sleeve_vol_cap: 0.025
+  vol_window: 60
+rebalance: on_change
+uses_quantmind: false
+quantmind_reason: Price-only strategy; no news or paper inputs needed.

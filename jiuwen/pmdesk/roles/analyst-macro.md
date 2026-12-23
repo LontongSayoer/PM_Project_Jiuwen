@@ -47,8 +47,29 @@ sources:
 ```
 Trigger `measure` is level, chg_1d, chg_1w or chg_1m. `watch` is an earlier warning level on the safe side.
 
+## Causal graph (required, in the same draft file)
+Show how the return comes about as boxes and arrows. `./desk check` and `./desk propose` refuse a draft without a valid one; that does not use up an attempt, so fix it and run the command again.
+```yaml
+causal_graph:
+  boxes:                # 3 to 10; id in lower case, label up to 60 characters
+    - {id: fed, label: Fed changes course, kind: cause}
+    - {id: slow, label: Investors react slowly, kind: mechanism}
+    - {id: trend, label: Three-month price trend, kind: signal}
+    - {id: ret, label: Strategy return, kind: outcome}
+    - {id: growth, label: Growth scare lifts bonds, kind: confounder}
+  arrows:               # sign "+" pushes the target up, "-" pushes it down; keep the quotes
+    - {from: fed, to: slow, sign: "+", why: New policy takes time to digest}
+    - {from: slow, to: trend, sign: "+", why: Delayed buying makes prices drift}
+    - {from: trend, to: ret, sign: "+", why: Holding the trend earns the drift}
+    - {from: growth, to: trend, sign: "+", why: Safe-haven buying also moves prices}
+    - {from: growth, to: ret, sign: "+", why: Bonds gain whatever the Fed does}
+```
+- `kind` is cause, mechanism, signal, outcome or confounder. Use exactly one outcome, at least one cause, and at least one confounder: something else that could explain the return.
+- Every box must lead to the outcome, and arrows must not form a loop.
+- Draw only links you can defend, and make them match the thesis. The PM sees this as your claim, not as proof.
+
 ## Finish with
-The strategy ID, the idea in two sentences, why now, the biggest risk, and the nearest past idea with its similarity score. If nothing was accepted, say so and why.
+The strategy ID, the idea in two sentences, its main causal chain in one line (cause → (+) mechanism → (+) outcome), why now, the biggest risk, and the nearest past idea with its similarity score. If nothing was accepted, say so and why.
 
 ## Forbidden
 - Never run `./desk decide ...` (PM-only). Report your view and let the PM decide.
